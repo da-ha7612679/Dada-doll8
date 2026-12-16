@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ed69a6"><title>DADA DOLL Number Club</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--p:#ef69a7;--pale:#fff0f7;--v:#9675d5;--ink:#49354b;--muted:#927f91;--line:#f1d4e3}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff7fb,#f8f2ff);color:var(--ink);font-family:system-ui,-apple-system,sans-serif}
+header{text-align:center;padding:22px 12px;background:linear-gradient(120deg,#ef69a7,#9875d5);color:white;border-radius:0 0 28px 28px}
+header h1{margin:0;font-size:30px;letter-spacing:2px}header p{margin:4px}
+main{max-width:1100px;margin:18px auto;padding:0 12px 40px;display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+.panel{background:white;border:1.5px solid var(--line);border-radius:20px;padding:15px;box-shadow:0 7px 22px #6b31500d;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:14px 0 8px}
+label{display:block;font-size:13px;font-weight:700;margin:7px 0 4px}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fffafd;color:var(--ink);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn{border:0;border-radius:12px;padding:10px 13px;background:linear-gradient(120deg,#ef69a7,#9875d5);color:white;font-weight:800;font-size:14px;margin:5px 4px 3px 0}.btn.alt{background:white;color:#ad4380;border:1px solid var(--line)}.btn.danger{background:#fff0f0;color:#b42318;border:1px solid #ffd4d4}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:12px 0}.num{border:1px solid #efcddd;border-radius:9px;padding:8px 0;background:#fff5fa;color:#714b69;font-weight:900;font-size:clamp(12px,2vw,16px);position:relative}
+.num.sel{background:#e968a6;color:white}.num.full{background:#e8e8e8;color:#999}.num.partial{background:#f5eaff;border-color:#b89cde}.num small{display:block;font-size:9px;font-weight:600}
+.hint,.muted{font-size:12px;color:var(--muted);line-height:1.5}.summary{padding:12px;border-radius:13px;background:var(--pale);display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{background:#fff5fa;border-radius:12px;padding:9px}.stat small{display:block;color:var(--muted)}.stat b{font-size:19px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid #f4e6ed;vertical-align:top}
+.scroll{overflow:auto;max-height:300px}.section{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#receipt{display:none;max-width:650px;margin:20px auto;padding:12px}.ticket{background:white;border:2px dashed #dfa1c3;border-radius:18px;padding:22px}.ticket h2{text-align:center;color:#d94b91}.receipt-numbers{font-size:24px;text-align:center;font-weight:900;background:#f7efff;padding:14px;border-radius:12px}
+.winner{background:#fff5d9;border:1px solid #f4d78a;border-radius:12px;padding:10px;margin:7px 0}
+@media(max-width:760px){main{grid-template-columns:1fr}.grid{grid-template-columns:repeat(5,1fr)}}
+@media print{header,main,.print-hide{display:none!important}#receipt{display:block!important}.ticket{box-shadow:none}}
+</style></head>
+<body>
+<header><h1>🎀 DADA DOLL 🎀</h1><p>BLIND BOX NUMBER CLUB • จองเลข สะสมแต้ม ลุ้นรางวัล</p></header>
+<main id="app">
+<div>
+<section class="panel">
+<h2>🎟️ จองหมายเลข 00–99</h2>
+<div class="row"><div><label>ชื่อเล่น</label><input id="nickname" placeholder="เช่น ดาด้า"></div><div><label>งวดประจำวันที่</label><input id="drawDate" type="date"></div></div>
+<p class="hint">เลขละ 50 บาทต่อคน • แต่ละหมายเลขจองได้ไม่เกิน 2 คน • เลือกเลขแล้วกดยืนยันการจอง</p>
+<div class="grid" id="grid"></div>
+<div class="summary"><span id="selectedInfo">เลือก 0 เลข</span><span id="total">0 บาท</span></div>
+<button class="btn" id="book">ยืนยันการจอง</button><button class="btn alt" id="clear">ล้างที่เลือก</button>
+</section>
+<section class="panel"><h2>🏆 ผลผู้ชนะประจำงวด</h2>
+<label>เลือกงวด</label><input id="winnerDate" type="date">
+<div id="winnerList" class="muted">เลือกงวดเพื่อดูผลผู้ชนะ</div>
+</section>
+</div>
+<aside>
+<section class="panel"><h2>📊 ภาพรวม</h2><div class="statgrid">
+<div class="stat"><small>ที่นั่งจองแล้ว</small><b id="slots">0</b></div><div class="stat"><small>ยอดขาย</small><b id="sales">0</b></div><div class="stat"><small>แต้มคงเหลือรวม</small><b id="points">0</b></div></div>
+<h3>ประวัติการจองล่าสุด</h3><div class="scroll"><table><thead><tr><th>ชื่อเล่น</th><th>เลข / งวด</th><th>ยอด</th></tr></thead><tbody id="history"></tbody></table></div>
+<button class="btn alt" id="csv">ส่งออก CSV สำรอง</button>
+</section>
+<section class="panel"><h2>⭐ แต้มและของรางวัล</h2>
+<div class="row"><div><label>ชื่อเล่นสมาชิก</label><input id="pointName" placeholder="ชื่อเล่น"></div><div><label>แต้มคงเหลือ</label><input id="pointBalance" readonly></div></div>
+<button class="btn alt" id="checkPoints">ตรวจแต้ม</button>
+<div class="section"><h3>แลกแต้ม / บันทึกการรับรางวัล</h3>
+<div class="row"><div><label>ของรางวัล</label><select id="rewardSelect"></select></div><div><label>ใช้แต้ม</label><input id="redeemPoints" type="number" min="1" placeholder="จำนวนแต้ม"></div></div>
+<button class="btn" id="redeem">ตัดแต้มและบันทึกการแลก</button>
+<div id="redemptionHistory" class="muted"></div></div>
+<div class="section"><h3>ตั้งค่าของรางวัล (ผู้ดูแล)</h3>
+<label>ชื่อของรางวัล</label><input id="rewardName" placeholder="เช่น ตุ๊กตาหมี">
+<label>แต้มที่ใช้แลก</label><input id="rewardCost" type="number" min="1" placeholder="เช่น 5">
+<button class="btn alt" id="addReward">เพิ่มของรางวัล</button>
+<div id="rewardList" class="muted"></div></div>
+</section>
+<section class="panel"><h2>🎉 บันทึกผลผู้ชนะประจำงวด</h2>
+<label>งวดประจำวันที่</label><input id="resultDate" type="date">
+<div class="row"><div><label>หมายเลขที่ถูกรางวัล</label><input id="winningNumber" inputmode="numeric" maxlength="2" placeholder="00–99"></div><div><label>ชื่อรางวัล</label><input id="winningPrize" placeholder="เช่น รางวัลที่ 1"></div></div>
+<button class="btn" id="drawWinner">สุ่มผู้ชนะจากผู้จองเลขนี้</button>
+<div class="hint">ระบบจะสุ่มจากผู้จองหมายเลขนั้นในงวดที่เลือก และบันทึกผลไว้ในหน้าผลผู้ชนะ</div>
+</section>
+<section class="panel"><h2>⚙️ จัดการข้อมูล</h2>
+<p class="hint">ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ซิงก์กับโทรศัพท์เครื่องอื่น ควรส่งออก CSV สำรองเป็นประจำ</p>
+<button class="btn danger" id="reset">ล้างข้อมูลทั้งหมด</button>
+</section>
+</aside></main>
+<section id="receipt"><div class="ticket"><h2>🎀 DADA DOLL 🎀<br><small>ใบยืนยันการจอง</small></h2>
+<p>ชื่อเล่น: <b id="rName"></b></p><p>เลขที่รายการ: <b id="rId"></b></p><p>งวดประจำวันที่: <b id="rDraw"></b></p><div class="receipt-numbers" id="rNums"></div>
+<p>จำนวนหมายเลข: <b id="rQty"></b></p><p>ยอดชำระ: <b id="rAmount"></b></p><p>แต้มที่ได้รับ: <b id="rPoints"></b></p><p class="muted">บันทึกเมื่อ <span id="rWhen"></span></p></div>
+<div class="print-hide" style="text-align:center"><button class="btn" onclick="window.print()">พิมพ์ / บันทึก PDF</button><button class="btn alt" id="receiptBack">กลับหน้าจอง</button></div></section>
+<script>
+const KEY='dada_doll_v3_two_slots';
+const blank=()=>({orders:[],redemptions:[],rewards:[],winners:[]});
+let db=load(),chosen=new Set();
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY));if(d)return {...blank(),...d};}catch(e){}
+ // migrate earlier DADA DOLL v2 bookings into the new structure
+ try{let old=JSON.parse(localStorage.getItem('dada_doll_blindbox_receipts_v2'));if(old?.orders)return {orders:old.orders.map(o=>({...o,nickname:o.member||o.nickname||'ไม่ระบุชื่อ'})),...blank(),rewards:[],redemptions:[],winners:[]};}catch(e){}
+ return blank()}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function fmtDate(s){if(!s)return '-';return new Date(s+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})}
+function slotsFor(date,num){return db.orders.filter(o=>o.drawDate===date&&o.numbers.includes(num)).length}
+function pointsFor(name){let earned=0,spent=0;const orders=db.orders.filter(o=>o.nickname===name).sort((a,b)=>a.purchasedAt.localeCompare(b.purchasedAt));let sum=0;for(const o of orders){const before=Math.floor(sum/100);sum+=o.amount;earned+=Math.floor(sum/100)-before;}spent=db.redemptions.filter(r=>r.nickname===name).reduce((s,r)=>s+r.points,0);return {earned,spent,balance:earned-spent,spend:sum}}
+function render(){
+ const date=document.getElementById('drawDate').value,grid=document.getElementById('grid');grid.innerHTML='';
+ for(let i=0;i<100;i++){const n=String(i).padStart(2,'0'),count=date?slotsFor(date,n):0,b=document.createElement('button');b.className='num'+(chosen.has(n)?' sel':count>=2?' full':count===1?' partial':'');b.innerHTML=n+'<small>'+(date?count+'/2':'เลือกงวด')+'</small>';b.disabled=!date||count>=2;b.onclick=()=>{chosen.has(n)?chosen.delete(n):chosen.add(n);render()};grid.appendChild(b)}
+ document.getElementById('selectedInfo').textContent='เลือก '+chosen.size+' เลข';document.getElementById('total').textContent=(chosen.size*50).toLocaleString('th-TH')+' บาท';
+ const total=db.orders.reduce((s,o)=>s+o.amount,0),earned=db.orders.reduce((s,o)=>s+o.points,0),spent=db.redemptions.reduce((s,r)=>s+r.points,0);
+ document.getElementById('slots').textContent=db.orders.reduce((s,o)=>s+o.numbers.length,0);
+ document.getElementById('sales').textContent=total.toLocaleString('th-TH');document.getElementById('points').textContent=(earned-spent).toLocaleString('th-TH');
+ const tb=document.getElementById('history');tb.innerHTML='';[...db.orders].reverse().forEach(o=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td></td><td></td>';tr.children[0].textContent=o.nickname;tr.children[1].textContent=o.numbers.join(', ')+' / '+fmtDate(o.drawDate);tr.children[2].textContent=o.amount+' บาท';tb.appendChild(tr)});
+ const rs=document.getElementById('rewardSelect');rs.innerHTML='';db.rewards.forEach((r,i)=>{const op=document.createElement('option');op.value=i;op.textContent=r.name+' ('+r.cost+' แต้ม)';rs.appendChild(op)});
+ document.getElementById('rewardList').textContent=db.rewards.map(r=>r.name+' — '+r.cost+' แต้ม').join(' | ')||'ยังไม่มีของรางวัล';
+ document.getElementById('redemptionHistory').textContent=db.redemptions.slice(-5).reverse().map(r=>r.nickname+' แลก '+r.reward+' ใช้ '+r.points+' แต้ม').join(' • ')||'ยังไม่มีประวัติแลก';
+ showWinners();
+}
+function showWinners(){const d=document.getElementById('winnerDate').value,el=document.getElementById('winnerList');if(!d){el.textContent='เลือกงวดเพื่อดูผลผู้ชนะ';return}const list=db.winners.filter(w=>w.drawDate===d);el.innerHTML=list.length?'':'ยังไม่มีการบันทึกผู้ชนะในงวดนี้';list.forEach(w=>{const div=document.createElement('div');div.className='winner';div.textContent='🏆 '+w.prize+' • เลข '+w.number+' • ผู้ชนะ: '+w.nickname;el.appendChild(div)})}
+document.getElementById('drawDate').onchange=()=>{chosen.clear();render()};
+document.getElementById('winnerDate').onchange=showWinners;
+document.getElementById('book').onclick=()=>{
+ const nickname=document.getElementById('nickname').value.trim(),drawDate=document.getElementById('drawDate').value;
+ if(!nickname||!drawDate){alert('กรุณากรอกชื่อเล่นและเลือกงวด');return}if(!chosen.size){alert('กรุณาเลือกหมายเลข');return}
+ const nums=[...chosen].sort();if(nums.some(n=>slotsFor(drawDate,n)>=2)){alert('มีเลขที่เต็มแล้ว กรุณาเลือกใหม่');return}
+ const amount=nums.length*50,prior=pointsFor(nickname).spend,earnedBefore=pointsFor(nickname).earned,priorAmount=prior;
+ // award only newly crossed 100-baht lifetime thresholds
+ const oldSpend=priorAmount,allAmount=db.orders.filter(o=>o.nickname===nickname).reduce((s,o)=>s+o.amount,0);
+ const points=Math.floor((allAmount+amount)/100)-Math.floor(allAmount/100),now=new Date();
+ const order={id:'DD'+now.getTime(),nickname,numbers:nums,amount,points,drawDate,purchasedAt:now.toISOString()};
+ db.orders.push(order);chosen.clear();save();
+ document.getElementById('app').style.display='none';document.getElementById('receipt').style.display='block';
+ document.getElementById('rName').textContent=nickname;document.getElementById('rId').textContent=order.id;document.getElementById('rDraw').textContent=fmtDate(drawDate);document.getElementById('rNums').textContent=nums.join(' • ');document.getElementById('rQty').textContent=nums.length;document.getElementById('rAmount').textContent=amount+' บาท';document.getElementById('rPoints').textContent=points+' แต้ม';document.getElementById('rWhen').textContent=now.toLocaleString('th-TH');
+};
+document.getElementById('receiptBack').onclick=()=>{document.getElementById('receipt').style.display='none';document.getElementById('app').style.display='grid';render()};
+document.getElementById('clear').onclick=()=>{chosen.clear();render()};
+document.getElementById('checkPoints').onclick=()=>{const n=document.getElementById('pointName').value.trim();if(!n){alert('กรุณากรอกชื่อเล่น');return}document.getElementById('pointBalance').value=pointsFor(n).balance+' แต้ม'};
+document.getElementById('addReward').onclick=()=>{const name=document.getElementById('rewardName').value.trim(),cost=Number(document.getElementById('rewardCost').value);if(!name||!Number.isInteger(cost)||cost<1){alert('กรอกชื่อของรางวัลและแต้มให้ถูกต้อง');return}db.rewards.push({name,cost});save();document.getElementById('rewardName').value='';document.getElementById('rewardCost').value=''};
+document.getElementById('redeem').onclick=()=>{const nickname=document.getElementById('pointName').value.trim(),r=db.rewards[Number(document.getElementById('rewardSelect').value)],points=Number(document.getElementById('redeemPoints').value);if(!nickname||!r||!Number.isInteger(points)||points<1){alert('กรอกชื่อเล่น เลือกรางวัล และแต้มที่ใช้');return}if(pointsFor(nickname).balance<points){alert('แต้มไม่เพียงพอ');return}db.redemptions.push({nickname,reward:r.name,points,at:new Date().toISOString()});save();document.getElementById('pointBalance').value=pointsFor(nickname).balance+' แต้ม';document.getElementById('redeemPoints').value='';alert('บันทึกการแลกรางวัลและตัดแต้มแล้ว')};
+document.getElementById('drawWinner').onclick=()=>{const date=document.getElementById('resultDate').value,n=document.getElementById('winningNumber').value.trim().padStart(2,'0'),prize=document.getElementById('winningPrize').value.trim();if(!date||!/^[0-9]{2}$/.test(n)||!prize){alert('กรอกงวด เลข 00–99 และชื่อรางวัลให้ครบ');return}const candidates=db.orders.filter(o=>o.drawDate===date&&o.numbers.includes(n));if(!candidates.length){alert('ไม่มีผู้จองเลขนี้ในงวดดังกล่าว');return}const all=candidates.map(o=>o.nickname),winner=all[Math.floor(Math.random()*all.length)];db.winners.push({drawDate:date,number:n,prize,nickname:winner,at:new Date().toISOString()});save();document.getElementById('winnerDate').value=date;showWinners();alert('ผู้ชนะคือ '+winner+' 🎉')};
+document.getElementById('csv').onclick=()=>{const rows=[['ชื่อเล่น','เลข','จำนวน','ยอด','แต้มที่ได้','งวด','วันเวลาซื้อ'],...db.orders.flatMap(o=>o.numbers.map(n=>[o.nickname,n,1,50,o.points,o.drawDate,o.purchasedAt]))];const csv='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\\r\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='DADA_DOLL_backup.csv';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('reset').onclick=()=>{if(confirm('ลบข้อมูลการจอง แต้ม ของรางวัล และผู้ชนะทั้งหมดใช่หรือไม่?')){db=blank();save()}};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
